@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trinity at a Glance</title>
+<meta name="theme-color" content="#102866">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#eef1f8;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#102866}
+.card{background:#fff;border-radius:20px;padding:32px 24px;max-width:340px;width:88%;text-align:center;box-shadow:0 6px 24px rgba(16,40,102,.12)}
+img{width:120px;height:120px;border-radius:26px}
+h1{font-size:22px;margin:16px 0 6px}
+p{font-size:15px;line-height:1.45;margin:6px 0 18px;color:#44506e}
+a.btn,button{display:block;width:100%;box-sizing:border-box;padding:14px;border-radius:12px;font-size:16px;font-weight:600;border:0;margin-top:10px;text-decoration:none;cursor:pointer}
+.primary{background:#f14b1b;color:#fff}
+.secondary{background:#102866;color:#fff}
+.hidden{display:none}
+small{display:block;margin-top:16px;color:#7a84a0;font-size:12.5px;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="card">
+  <img src="icon-512.png" alt="">
+  <h1>Trinity at a Glance</h1>
+  <p id="msg">Daily overview of Trinity Rubber Valley.</p>
+  <button id="installBtn" class="primary hidden">Install app</button>
+  <a id="openBtn" class="btn secondary" href="#">Open Trinity at a Glance</a>
+  <small id="manual">If Install doesn't show: tap ⋮ in Chrome, then <b>Install app</b> (or <b>Add to Home screen</b>).<br>Opens with your Claude sign-in.</small>
+</div>
+<script>
+  // The Trinity at a Glance page in Claude.
+  var APP_URL = 'https://claude.ai/artifact/NPDETYdUw2iYrGxd76pPjf';
+  document.getElementById('openBtn').href = APP_URL;
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (standalone) {
+    document.getElementById('msg').textContent = 'Opening…';
+    document.getElementById('manual').classList.add('hidden');
+    window.location.replace(APP_URL);
+  }
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    document.getElementById('installBtn').classList.remove('hidden');
+  });
+  document.getElementById('installBtn').addEventListener('click', function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.finally(function () { deferred = null; document.getElementById('installBtn').classList.add('hidden'); });
+  });
+  window.addEventListener('appinstalled', function () {
+    document.getElementById('msg').textContent = 'Installed. Open Trinity at a Glance from your home screen.';
+    document.getElementById('manual').classList.add('hidden');
+  });
+</script>
+</body>
+</html>
